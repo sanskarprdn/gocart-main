@@ -1,9 +1,10 @@
 import { SquarePenIcon, XIcon } from 'lucide-react';
 import React, { useState } from 'react'
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/lib/auth';
+import { clearCart } from '@/lib/features/cart/cartSlice';
 
 const EMPTY_ADDRESS = { name: '', email: '', street: '', city: '', state: '', zip: '', country: '', phone: '' };
 
@@ -13,6 +14,7 @@ const OrderSummary = ({ totalPrice, items }) => {
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '$';
 
     const router = useRouter();
+    const dispatch = useDispatch();
 
     const addressList = useSelector(state => state.address.list);
 
@@ -41,6 +43,17 @@ const OrderSummary = ({ totalPrice, items }) => {
         }
     }
 
+    const loadRazorpayScript = () => {
+        return new Promise((resolve) => {
+            if (typeof window !== 'undefined' && window.Razorpay) return resolve(true);
+            const script = document.createElement('script');
+            script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+            script.onload = () => resolve(true);
+            script.onerror = () => resolve(false);
+            document.body.appendChild(script);
+        });
+    };
+
     const handlePlaceOrder = async (e) => {
         e.preventDefault();
 
@@ -65,6 +78,8 @@ const OrderSummary = ({ totalPrice, items }) => {
                 if (!storeGroups[sid]) storeGroups[sid] = []
                 storeGroups[sid].push(item)
             }
+
+            const createdOrderIds = [];
 
             for (const [storeId, storeItems] of Object.entries(storeGroups)) {
                 const storeTotal = storeItems.reduce((s, i) => s + i.price * i.quantity, 0)
@@ -99,8 +114,76 @@ const OrderSummary = ({ totalPrice, items }) => {
                 })
                 const data = await res.json()
                 if (!data.success) throw new Error(data.message)
+                createdOrderIds.push(data.order.id)
             }
 
+            if (paymentMethod === 'RAZORPAY') {
+                const loaded = await loadRazorpayScript();
+                if (!loaded) {
+                    throw new Error('Failed to load Razorpay checkout SDK');
+                }
+
+                const rpRes = await fetch('/api/razorpay/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        orderIds: createdOrderIds,
+                        amount: finalTotal,
+                    }),
+                });
+                const rpData = await rpRes.json();
+                if (!rpData.success) {
+                    throw new Error(rpData.message || 'Failed to create Razorpay order');
+                }
+
+                const options = {
+                    key: rpData.keyId,
+                    amount: rpData.razorpayOrder.amount,
+                    currency: rpData.razorpayOrder.currency,
+                    name: 'GoCart',
+                    description: 'Order Payment',
+                    order_id: rpData.razorpayOrder.id,
+                    prefill: {
+                        name: finalAddress.name || user?.fullName || '',
+                        email: finalAddress.email || user?.primaryEmailAddress?.emailAddress || '',
+                        contact: finalAddress.phone || '',
+                    },
+                    handler: async (response) => {
+                        try {
+                            const verifyRes = await fetch('/api/razorpay/verify', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    razorpay_order_id: response.razorpay_order_id,
+                                    razorpay_payment_id: response.razorpay_payment_id,
+                                    razorpay_signature: response.razorpay_signature,
+                                    orderIds: createdOrderIds,
+                                }),
+                            });
+                            const verifyData = await verifyRes.json();
+                            if (!verifyData.success || !verifyData.paid) {
+                                return toast.error(verifyData.message || 'Payment verification failed');
+                            }
+                            dispatch(clearCart());
+                            toast.success('Payment successful!');
+                            router.push('/orders');
+                        } catch {
+                            toast.error('Failed to verify payment');
+                        }
+                    },
+                    modal: {
+                        ondismiss: () => {
+                            toast.error('Payment cancelled');
+                        },
+                    },
+                };
+
+                const rzp = new window.Razorpay(options);
+                rzp.open();
+                return;
+            }
+
+            dispatch(clearCart())
             router.push('/orders')
         } catch (err) {
             toast.error(err.message)
@@ -117,8 +200,8 @@ const OrderSummary = ({ totalPrice, items }) => {
                 <label htmlFor="COD" className='cursor-pointer'>COD</label>
             </div>
             <div className='flex gap-2 items-center mt-1'>
-                <input type="radio" id="STRIPE" name='payment' onChange={() => setPaymentMethod('STRIPE')} checked={paymentMethod === 'STRIPE'} className='accent-gray-500' />
-                <label htmlFor="STRIPE" className='cursor-pointer'>Stripe Payment</label>
+                <input type="radio" id="RAZORPAY" name='payment' onChange={() => setPaymentMethod('RAZORPAY')} checked={paymentMethod === 'RAZORPAY'} className='accent-gray-500' />
+                <label htmlFor="RAZORPAY" className='cursor-pointer'>Razorpay Payment</label>
             </div>
             <div className='my-4 py-4 border-y border-slate-200 text-slate-400'>
                 <div className='flex items-center justify-between mb-3'>
