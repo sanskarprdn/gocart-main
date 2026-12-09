@@ -1,6 +1,11 @@
 import { query, generateId } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/store/product/add
+ * Validates product details (name, description, mrp, price, category, images)
+ * and inserts a new product for the vendor store into the "Product" table.
+ */
 // POST /api/store/product/add
 export async function POST(req) {
   try {

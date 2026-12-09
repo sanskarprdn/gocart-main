@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/store/dashboard?storeId=xxx
+ * Fetches vendor dashboard metrics in parallel: total products, total earnings,
+ * order count, and the 10 most recent customer ratings for that store's products.
+ */
 // GET /api/store/dashboard?storeId=xxx
 export async function GET(req) {
   try {

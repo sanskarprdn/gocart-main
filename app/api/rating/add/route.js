@@ -1,6 +1,11 @@
 import { query, generateId } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/rating/add
+ * Validates a 1–5 star product review and inserts it into the "Rating" table
+ * (returns 409 if the user has already rated that product for the same order).
+ */
 // POST /api/rating/add
 export async function POST(req) {
   try {

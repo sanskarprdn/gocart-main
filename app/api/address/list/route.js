@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/address/list?userId=xxx
+ * Reads userId from the URL query string and returns all saved delivery
+ * addresses for that user from the "Address" table, newest first.
+ */
 // GET /api/address/list?userId=xxx
 export async function GET(req) {
   try {

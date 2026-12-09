@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/store/status?userId=xxx
+ * Looks up a user's store in the "Store" table (falling back to a demo store
+ * if none exists) so the frontend knows whether the user has an approved store.
+ */
 // GET /api/store/status?userId=xxx — get a store's status for the given user
 export async function GET(req) {
   try {

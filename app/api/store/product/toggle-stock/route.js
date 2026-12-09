@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * PATCH /api/store/product/toggle-stock
+ * Flips a product's "inStock" boolean (true <-> false) in the "Product" table
+ * and returns the updated product row.
+ */
 // PATCH /api/store/product/toggle-stock  { productId }
 export async function PATCH(req) {
   try {

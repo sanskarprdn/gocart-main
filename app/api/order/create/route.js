@@ -1,6 +1,12 @@
 import pool, { generateId } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/order/create
+ * Creates a customer order inside a PostgreSQL transaction (BEGIN/COMMIT/ROLLBACK):
+ * ensures the buyer, store, address, and products exist in the DB, then inserts
+ * the "Order" row and its corresponding "OrderItem" rows.
+ */
 // POST /api/order/create
 // Accepts either addressId (existing DB address) OR a full address object.
 export async function POST(req) {

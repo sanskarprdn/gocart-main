@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * PATCH /api/admin/store/update
+ * Updates a vendor store's approval status and/or isActive flag in the "Store" table.
+ * Automatically activates the store when approved and deactivates it when rejected.
+ */
 // PATCH /api/admin/store/update  { storeId, status?, isActive? }
 export async function PATCH(req) {
   try {

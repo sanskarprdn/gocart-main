@@ -1,6 +1,11 @@
 import { query, generateId } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/store/create
+ * Registers a new vendor store in the "Store" table (pending admin approval),
+ * checking first that the user doesn't already own a store or use a taken username.
+ */
 // POST /api/store/create
 export async function POST(req) {
   try {

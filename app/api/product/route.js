@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/product
+ * Fetches all in-stock products from active stores, including each product's
+ * "Store" info and aggregated customer "Rating" reviews with reviewer details.
+ */
 // GET /api/product — fetch all in-stock products with store & ratings
 export async function GET() {
   try {

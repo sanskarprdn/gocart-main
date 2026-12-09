@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * PATCH /api/store/order/update-status
+ * Validates the target status (ORDER_PLACED, PROCESSING, SHIPPED, DELIVERED)
+ * and updates that order's status in the "Order" table.
+ */
 // PATCH /api/store/order/update-status  { orderId, status }
 export async function PATCH(req) {
   try {

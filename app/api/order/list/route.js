@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/order/list?userId=xxx
+ * Fetches all orders for a customer, joining the delivery "Address" and
+ * aggregating each order's "OrderItem" rows with their "Product" details as JSON.
+ */
 // GET /api/order/list?userId=xxx
 export async function GET(req) {
   try {

@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/store/:username
+ * Fetches a public vendor store by its unique username along with all of its
+ * in-stock products and their customer ratings/reviews.
+ */
 // GET /api/store/:username — public store page data
 export async function GET(req, { params }) {
   try {

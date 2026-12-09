@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/store/order/list?storeId=xxx
+ * Lists all orders placed for a specific vendor store, including the buyer's
+ * "User" info, delivery "Address", and each "OrderItem" with its "Product".
+ */
 // GET /api/store/order/list?storeId=xxx
 export async function GET(req) {
   try {

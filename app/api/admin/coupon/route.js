@@ -1,6 +1,12 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * Admin Coupon API (/api/admin/coupon)
+ * - GET:    Lists all coupons from the "Coupon" table, newest first.
+ * - POST:   Creates a new discount coupon (returns 409 if the code already exists).
+ * - DELETE: Deletes a coupon matching the ?code= query parameter.
+ */
 // GET /api/admin/coupon — list all coupons
 export async function GET() {
   try {

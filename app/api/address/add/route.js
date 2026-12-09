@@ -1,6 +1,11 @@
 import { query, generateId } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/address/add
+ * Validates delivery address fields from the request body and inserts
+ * a new row into the "Address" table in PostgreSQL, returning the saved address.
+ */
 // POST /api/address/add
 export async function POST(req) {
   try {

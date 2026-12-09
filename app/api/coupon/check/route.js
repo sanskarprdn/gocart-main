@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/coupon/check?code=SAVE10
+ * Looks up a coupon code in the "Coupon" table, verifies it exists and has
+ * not expired, and returns the coupon details to apply a cart discount.
+ */
 // GET /api/coupon/check?code=SAVE10
 export async function GET(req) {
   try {

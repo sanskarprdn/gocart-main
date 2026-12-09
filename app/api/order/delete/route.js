@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * DELETE /api/order/delete?orderId=xxx&userId=xxx
+ * Verifies the order belongs to the requesting user and has not been shipped
+ * or delivered yet, then deletes its "OrderItem" rows and the "Order" row.
+ */
 // DELETE /api/order/delete?orderId=xxx&userId=xxx
 export async function DELETE(req) {
   try {

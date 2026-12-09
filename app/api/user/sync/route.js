@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/user/sync
+ * Upserts the signed-in user (id, name, email, image) into the "User" table
+ * so their profile stays in sync with the database after login.
+ */
 // POST /api/user/sync  — called after Clerk sign-in to upsert the user into our DB
 export async function POST(req) {
   try {

@@ -1,6 +1,11 @@
 import { getRazorpay } from "@/lib/razorpay";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/razorpay/order
+ * Creates a Razorpay payment order (converting amount to paise/cents) for the
+ * given GoCart orderIds and returns the Razorpay order details + public keyId.
+ */
 // POST /api/razorpay/order — creates a Razorpay order for the given amount & orderIds
 export async function POST(req) {
   try {

@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/store/product/list?storeId=xxx
+ * Returns all products belonging to a vendor's store from the "Product" table,
+ * ordered from newest to oldest.
+ */
 // GET /api/store/product/list?storeId=xxx
 export async function GET(req) {
   try {

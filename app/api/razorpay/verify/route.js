@@ -2,6 +2,11 @@ import crypto from "crypto";
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * POST /api/razorpay/verify
+ * Verifies the Razorpay HMAC-SHA256 payment signature using RAZORPAY_KEY_SECRET
+ * and marks the matching "Order" rows as paid ("isPaid" = true) in PostgreSQL.
+ */
 // POST /api/razorpay/verify — verifies Razorpay payment signature & marks orders paid
 export async function POST(req) {
   try {

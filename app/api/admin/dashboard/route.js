@@ -1,6 +1,11 @@
 import { query } from "@/lib/db";
 import { NextResponse } from "next/server";
 
+/**
+ * GET /api/admin/dashboard
+ * Runs parallel SQL queries to fetch platform-wide admin metrics:
+ * total products, active stores count, order count, total revenue, and all orders.
+ */
 // GET /api/admin/dashboard
 export async function GET() {
   try {
